@@ -1,6 +1,9 @@
 import pygame
 import os
-
+from constants import (
+    COLOR_BG, COLOR_CYAN, COLOR_TEXT_AMBER, COLOR_HINT, COLOR_GRID,
+    COLOR_RED, COLOR_GLOW_TEXT, GRID_OFFSET_X, GRID_OFFSET_Y, CELL_SIZE
+)
 
 class GameView:
     def __init__(self, screen):
@@ -14,13 +17,13 @@ class GameView:
 
         self.textures = {}
         if os.path.exists("model"):
-            for k, f in [("bomb", "bomb.png"), ("ice_2", "ice_2.png"), ("ice_1", "ice_1.png"),
-                         ("normal", "normal.png")]:
+            for k, f in [("bomb", "bomb.png"), ("ice_2", "ice_2.png"), ("ice_1", "ice_1.png"), ("normal", "normal.png")]:
                 p = os.path.join("model", f)
                 self.textures[k] = pygame.image.load(p).convert_alpha() if os.path.exists(p) else None
 
     def draw(self, model):
-        self.screen.fill((10, 12, 22))
+        # Использование константы цвета фона
+        self.screen.fill(COLOR_BG)
 
         if model.score > model.last_score:
             self.score_scale = 1.4
@@ -28,53 +31,55 @@ class GameView:
         if self.score_scale > 1.0:
             self.score_scale -= 0.05
 
-        logo = self.font_logo.render("BLOCK BLAST", True, (0, 255, 220))
+        logo = self.font_logo.render("CYBER BLAST", True, COLOR_CYAN)
         self.screen.blit(logo, ((540 - logo.get_width()) // 2, 20))
 
-        score_surf = self.font_score.render(f"СЧЕТ: {model.score}", True, (255, 180, 0))
+        score_surf = self.font_score.render(f"СЧЕТ: {model.score}", True, COLOR_TEXT_AMBER)
         if self.score_scale > 1.0:
             w, h = score_surf.get_size()
-            score_surf = pygame.transform.smoothscale(score_surf,
-                                                      (int(w * self.score_scale), int(h * self.score_scale)))
+            score_surf = pygame.transform.smoothscale(score_surf, (int(w * self.score_scale), int(h * self.score_scale)))
         self.screen.blit(score_surf, ((540 - score_surf.get_width()) // 2, 75))
 
         for i in range(3):
             glow = pygame.Surface((400 + i * 4, 400 + i * 4), pygame.SRCALPHA)
             pygame.draw.rect(glow, (0, 255, 220, 35 - i * 10), glow.get_rect(), border_radius=12, width=2)
-            self.screen.blit(glow, (70 - i * 2, 120 - i * 2))
+            self.screen.blit(glow, (GRID_OFFSET_X - i * 2, GRID_OFFSET_Y - i * 2))
 
-        hint = self.font_hint.render("Нажмите [R] для перезапуска", True, (90, 100, 120))
+        hint = self.font_hint.render("Нажмите [R] для перезапуска", True, COLOR_HINT)
         self.screen.blit(hint, (540 - hint.get_width() - 15, 695))
 
+        # Отрисовка пустой сетки на основе констант
         for y in range(8):
             for x in range(8):
-                pygame.draw.rect(self.screen, (25, 30, 48),
-                                 pygame.Rect(70 + x * 50, 120 + y * 50, 50, 50).inflate(-4, -4), border_radius=6)
+                rect = pygame.Rect(GRID_OFFSET_X + x * CELL_SIZE, GRID_OFFSET_Y + y * CELL_SIZE, CELL_SIZE, CELL_SIZE)
+                pygame.draw.rect(self.screen, COLOR_GRID, rect.inflate(-4, -4), border_radius=6)
 
+        # Отрисовка установленных блоков
         for y in range(8):
             for x in range(8):
                 if model.grid[y][x]:
-                    self.draw_block(pygame.Rect(70 + x * 50, 120 + y * 50, 50, 50).inflate(-4, -4), model.grid[y][x],
-                                    True)
+                    rect = pygame.Rect(GRID_OFFSET_X + x * CELL_SIZE, GRID_OFFSET_Y + y * CELL_SIZE, CELL_SIZE, CELL_SIZE)
+                    self.draw_block(rect.inflate(-4, -4), model.grid[y][x], True)
 
+        # Отрисовка блоков в слотах выбора
         for shape in model.slots:
             if shape:
-                size = int(50 * (1.0 if shape.is_dragging else 0.5))
+                size = int(CELL_SIZE * (1.0 if shape.is_dragging else 0.5))
                 draw_decor = shape.is_dragging
                 for i in range(len(shape.cells)):
                     dx, dy = shape.cells[i]
-                    self.draw_block(pygame.Rect(shape.x + dx * size, shape.y + dy * size, size, size).inflate(-3, -3),
-                                    shape.blocks[i], draw_decor)
+                    rect = pygame.Rect(shape.x + dx * size, shape.y + dy * size, size, size)
+                    self.draw_block(rect.inflate(-3, -3), shape.blocks[i], draw_decor)
 
         if model.game_over:
             overlay = pygame.Surface((540, 720), pygame.SRCALPHA)
             overlay.fill((5, 5, 15, 220))
             self.screen.blit(overlay, (0, 0))
 
-            go_text = self.font_gameover.render("ИГРА ОКОНЧЕНА", True, (255, 60, 90))
+            go_text = self.font_gameover.render("ИГРА ОКОНЧЕНА", True, COLOR_RED)
             self.screen.blit(go_text, go_text.get_rect(center=(270, 300)))
 
-            hs_text = self.font_restart.render(f"ЛУЧШИЙ РЕЗУЛЬТАТ: {model.highscore}", True, (0, 255, 200))
+            hs_text = self.font_restart.render(f"ЛУЧШИЙ РЕЗУЛЬТАТ: {model.highscore}", True, COLOR_GLOW_TEXT)
             self.screen.blit(hs_text, hs_text.get_rect(center=(270, 360)))
 
             rest_text = self.font_restart.render("Нажмите кнопку [R], чтобы начать заново", True, (255, 255, 255))
@@ -84,7 +89,6 @@ class GameView:
         pygame.draw.rect(self.screen, block.color, rect, border_radius=8)
 
         if draw_decor:
-            # Рисуем блик строго по внутренней ширине скругленного прямоугольника
             highlight = pygame.Surface((rect.width - 4, rect.height // 2 - 2), pygame.SRCALPHA)
             highlight.fill((255, 255, 255, 50))
             self.screen.blit(highlight, (rect.left + 2, rect.top + 2))
