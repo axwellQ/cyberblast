@@ -6,7 +6,7 @@ from constants import COLOR_NORMAL_BLUE, COLOR_RED, COLOR_DARK_ICE, COLOR_LIGHT_
 class Block:
     """Класс отдельного кубика, из которых состоят фигуры и игровое поле."""
 
-    def __init__(self, block_type):
+    def __init__(self, block_type): #ООП абстракция
         self.type = block_type  # Тип блока: "normal", "bomb", "ice"
 
         # Назначение цвета и уникальных свойств в зависимости от типа
@@ -36,6 +36,15 @@ class Shape:
             else:
                 self.blocks.append(Block("normal"))
 
+        if len(self.cells) > 1:
+            chance = random.randint(1, 10)
+            if chance == 1:
+                self.blocks.append(Block("bomb"))
+            elif chance == 2:
+                self.blocks.append(Block("ice"))
+            else:
+                self.blocks.append(Block("normal"))
+
         self.x = 0  # Текущая экранная координата X фигуры
         self.y = 0  # Текущая экранная координата Y фигуры
         self.is_dragging = False  # Флаг: перетаскивает ли игрок фигуру мышью
@@ -44,8 +53,8 @@ class Shape:
 class GameModel:
     """Главный класс Модели. Хранит состояние игры и правила (бизнес-логику)."""
 
-    def __init__(self):
-        self.highscore = 0
+    def __init__(self): # ООП Инкапсуляции
+        self.highscore = 0  #
         self.load_highscore()  # Загрузка лучшего счета из файла
 
         # Шаблоны фигур (заданы матрицей относительных координат)
@@ -86,10 +95,10 @@ class GameModel:
     def restart(self):
         """Сброс состояния для новой игры."""
         # Игровое поле 8х8, заполненное None (пусто)
-        self.grid = [[None for _ in range(8)] for _ in range(8)]
-        self.score = 0
+        self.grid = [[None for _ in range(8)] for _ in range(8)]  #
+        self.score = 0  #
         self.last_score = 0  # Используется во View для анимации увеличения счета
-        self.game_over = False
+        self.game_over = False  #
         self.slots = [None, None, None]  # 3 нижних слота для доступных фигур
         self.spawn_shapes()
 
@@ -110,7 +119,7 @@ class GameModel:
                 self.slots[i].x = i * 165 + 45  # Расчет X координат для красивого распределения
                 self.slots[i].y = 560
 
-    def check_place(self, shape, start_x, start_y):
+    def check_place(self, shape, start_x, start_y):  #АЛГОРИТМ РЕАЛИЗОВАННЫЙ В КОДЕ
         """Проверка: можно ли установить фигуру на сетку в ячейку (start_x, start_y)."""
         for dx, dy in shape.cells:
             gx, gy = start_x + dx, start_y + dy
@@ -137,8 +146,7 @@ class GameModel:
         ))
         bombs = []  # Список координат сработавших бомб
 
-        # 3. Логика разрушения ячеек
-        for x, y in to_destroy:
+        for x, y in to_destroy: #ООП Полиморфизма
             block = self.grid[y][x]
             if block:
                 # Если блок ледяной — уменьшаем прочность, меняем цвет во View, но не уничтожаем
@@ -154,8 +162,7 @@ class GameModel:
 
                 self.grid[y][x] = None  # Очищаем ячейку
 
-        # 4. Обработка взрыва бомб (уничтожение области 3х3 вокруг бомбы)
-        for bx, by in bombs:
+        for bx, by in bombs: #БОМБА РЕАЛИЗАЦИЯ
             for dy in range(-1, 2):
                 for dx in range(-1, 2):
                     if 0 <= bx + dx < 8 and 0 <= by + dy < 8:
@@ -173,8 +180,7 @@ class GameModel:
         # После изменения поля проверяем, не наступил ли тупик
         self.check_game_over()
 
-    def check_game_over(self):
-        """Алгоритм проверки окончания игры."""
+    def check_game_over(self): #Алгоритм на проверку конца игры
         active_shapes = [s for s in self.slots if s is not None]
 
         if not active_shapes:
