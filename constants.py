@@ -1,21 +1,26 @@
 import pygame
 
+# Размеры окна приложения
 WIDTH = 540
 HEIGHT = 720
+
+# Настройки игрового поля (сетка 8х8, размер ячейки 50х50 пикселей)
 GRID_SIZE = 8
 CELL_SIZE = 50
 
-GRID_OFFSET_X = (WIDTH - (GRID_SIZE * CELL_SIZE)) // 2  # 70
+# Центрирование сетки по горизонтали и отступ сверху
+GRID_OFFSET_X = (WIDTH - (GRID_SIZE * CELL_SIZE)) // 2  # Смещение X = 70 пикселей
 GRID_OFFSET_Y = 120
 
-COLOR_BG = (10, 12, 22)
-COLOR_GRID = (25, 30, 48)
-COLOR_TEXT = (240, 248, 255)
-COLOR_TEXT_AMBER = (255, 180, 0)
-COLOR_CYAN = (0, 255, 220)
-COLOR_RED = (255, 60, 90)
-COLOR_LIGHT_ICE = (130, 240, 220)
-COLOR_DARK_ICE = (0, 210, 190)
-COLOR_NORMAL_BLUE = (0, 140, 255)
-COLOR_GLOW_TEXT = (0, 255, 200)
-COLOR_HINT = (90, 100, 120)
+# Цветовая палитра игры (RGB-кортежи) в стиле "Киберпанк"
+COLOR_BG = (10, 12, 22)          # Цвет фона окна
+COLOR_GRID = (25, 30, 48)        # Цвет пустых ячеек сетки
+COLOR_TEXT = (240, 248, 255)     # Основной цвет текста
+COLOR_TEXT_AMBER = (255, 180, 0) # Янтарный цвет для счета
+COLOR_CYAN = (0, 255, 220)       # Неоновый голубой для логотипа
+COLOR_RED = (255, 60, 90)        # Красный для бомб и Game Over
+COLOR_LIGHT_ICE = (130, 240, 220)# Треснувший лед (1 прочность)
+COLOR_DARK_ICE = (0, 210, 190)   # Прочный лед (2 прочности)
+COLOR_NORMAL_BLUE = (0, 140, 255)# Обычный синий блок
+COLOR_GLOW_TEXT = (0, 255, 200)  # Цвет рекорда
+COLOR_HINT = (90, 100, 120)      # Цвет подсказок
