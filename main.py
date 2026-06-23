@@ -11,16 +11,13 @@ def main():
     pygame.display.set_caption("Cyber Blast ")
     clock = pygame.time.Clock()
 
-    # Инициализация триады MVC
     model = GameModel()
     view = GameView(screen)
     controller = GameController(model, view)
 
     while True:
-        # Паттерн MVC: контроллер обрабатывает ввод, модель меняет состояние
         controller.handle_events()
 
-        # Представление визуализирует текущее состояние модели
         view.draw(model)
 
         pygame.display.flip()
